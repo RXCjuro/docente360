@@ -1,16 +1,14 @@
+
 import { DOMINIO } from "../config/firebase-config.js";
 
 export const requerido = (v) =>
   String(v ?? "").trim() ? "" : "Este campo es obligatorio.";
 
+// Acepta correos personales e institucionales
 export const correoInstitucional = (v) =>
-  !v
-    || new RegExp(
-      `^[^@\\s]+@${DOMINIO.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
-      "i"
-    ).test(v)
+  !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
     ? ""
-    : `Usa un correo @${DOMINIO}.`;
+    : "Ingresa un correo electrónico válido.";
 
 export const dni = (v) =>
   !v || /^\d{8}$/.test(v) ? "" : "El DNI debe tener 8 dígitos.";
@@ -31,8 +29,7 @@ export const enteroNoNegativo = (v) =>
       : "Ingresa un entero mayor o igual a 0.";
 
 export const fechaNoFutura = (v) =>
-  !v
-    || v <= new Date().toISOString().slice(0, 10)
+  !v || v <= new Date().toISOString().slice(0, 10)
     ? ""
     : "La fecha no puede ser futura.";
 
