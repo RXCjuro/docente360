@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -15,10 +14,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"
-    >
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 
     <!-- Estilos CSS -->
     <link rel="stylesheet" href="css/login.css">
@@ -43,12 +40,8 @@
 
         <!-- Imagen del campus -->
         <figure class="lg-foto">
-            <img
-                src="assets/img/campus.jpg"
-                alt="Sede de CERTUS, edificio de once pisos con balcones de colores"
-                width="588"
-                height="510"
-            >
+            <img src="assets/img/sjl_400.PNG" alt="Sede de CERTUS, edificio de once pisos con balcones de colores"
+                width="588" height="510">
         </figure>
 
         <!-- Panel de inicio de sesión -->
@@ -66,50 +59,25 @@
                 <!-- Correo -->
                 <label for="correo">Correo</label>
 
-                <input
-                    id="correo"
-                    name="correo"
-                    type="email"
-                    inputmode="email"
-                    autocomplete="username"
-                    placeholder="usuario@certus.edu.pe"
-                    required
-                    autofocus
-                >
+                <input id="correo" name="correo" type="email" inputmode="email" autocomplete="username"
+                    placeholder="usuario@certus.edu.pe" required autofocus>
 
                 <!-- Contraseña -->
                 <label for="clave">Contraseña</label>
 
                 <div class="lg-clave">
 
-                    <input
-                        id="clave"
-                        name="clave"
-                        type="password"
-                        autocomplete="current-password"
-                        placeholder="••••••••"
-                        required
-                    >
+                    <input id="clave" name="clave" type="password" autocomplete="current-password"
+                        placeholder="••••••••" required>
 
-                    <button
-                        type="button"
-                        id="ver"
-                        class="lg-ojo"
-                        aria-label="Mostrar contraseña"
-                        aria-pressed="false"
-                    >
+                    <button type="button" id="ver" class="lg-ojo" aria-label="Mostrar contraseña" aria-pressed="false">
                         Mostrar
                     </button>
 
                 </div>
 
                 <!-- Mensajes de error -->
-                <p
-                    id="error"
-                    class="lg-error"
-                    role="alert"
-                    aria-live="assertive"
-                ></p>
+                <p id="error" class="lg-error" role="alert" aria-live="assertive"></p>
 
                 <!-- Botón de ingreso -->
                 <button id="entrar" class="lg-btn" type="submit">
@@ -140,93 +108,94 @@
 
     <!-- Autenticación JavaScript -->
 
-<script type="module">
-    import {
-        loginCorreo,
-        observarSesion
-    } from "./js/services/auth-service.js";
+    <script type="module">
+        import {
+            loginCorreo,
+            observarSesion
+        } from "./js/services/auth-service.js";
 
-    const $ = (id) => document.getElementById(id);
+        const $ = (id) => document.getElementById(id);
 
-    const form = $("form");
-    const err = $("error");
-    const btn = $("entrar");
+        const form = $("form");
+        const err = $("error");
+        const btn = $("entrar");
 
-    // Año actual
-    $("anio").textContent = new Date().getFullYear();
+        // Año actual
+        $("anio").textContent = new Date().getFullYear();
 
-    // Verificar sesión activa
-    observarSesion((u) => {
-        if (u) location.href = "dashboard.html";
-    });
+        // Verificar sesión activa
+        observarSesion((u) => {
+            if (u) location.href = "dashboard.html";
+        });
 
-    // Mostrar u ocultar contraseña
-    $("ver").onclick = (e) => {
-        const oculto = $("clave").type === "password";
+        // Mostrar u ocultar contraseña
+        $("ver").onclick = (e) => {
+            const oculto = $("clave").type === "password";
 
-        $("clave").type = oculto ? "text" : "password";
-        e.currentTarget.textContent = oculto ? "Ocultar" : "Mostrar";
+            $("clave").type = oculto ? "text" : "password";
+            e.currentTarget.textContent = oculto ? "Ocultar" : "Mostrar";
 
-        e.currentTarget.setAttribute(
-            "aria-pressed",
-            String(oculto)
-        );
+            e.currentTarget.setAttribute(
+                "aria-pressed",
+                String(oculto)
+            );
 
-        e.currentTarget.setAttribute(
-            "aria-label",
-            oculto ? "Ocultar contraseña" : "Mostrar contraseña"
-        );
-    };
+            e.currentTarget.setAttribute(
+                "aria-label",
+                oculto ? "Ocultar contraseña" : "Mostrar contraseña"
+            );
+        };
 
-    // Controlar el botón durante el ingreso
-    function ocupado(si, boton, texto) {
-        btn.disabled = si;
+        // Controlar el botón durante el ingreso
+        function ocupado(si, boton, texto) {
+            btn.disabled = si;
 
-        if (boton) boton.dataset.txt ??= boton.textContent.trim();
+            if (boton) boton.dataset.txt ??= boton.textContent.trim();
 
-        if (boton) {
-            boton.textContent = si ? texto : boton.dataset.txt;
+            if (boton) {
+                boton.textContent = si ? texto : boton.dataset.txt;
+            }
+
+            form.setAttribute("aria-busy", String(si));
         }
 
-        form.setAttribute("aria-busy", String(si));
-    }
+        // Función de autenticación
+        async function entrar(accion, boton, texto) {
+            err.textContent = "";
+            ocupado(true, boton, texto);
 
-    // Función de autenticación
-    async function entrar(accion, boton, texto) {
-        err.textContent = "";
-        ocupado(true, boton, texto);
+            try {
+                await accion();
+                location.href = "dashboard.html";
 
-        try {
-            await accion();
-            location.href = "dashboard.html";
-
-        } catch (e) {
-            err.textContent = e.message;
-            ocupado(false, boton);
-        }
-    }
-
-    // Inicio de sesión con correo y contraseña
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
-
-        const correo = $("correo").value.trim();
-        const clave = $("clave").value;
-
-        if (!correo || !clave) {
-            err.textContent = "Escribe tu correo y tu contraseña.";
-            (correo ? $("clave") : $("correo")).focus();
-            return;
+            } catch (e) {
+                err.textContent = e.message;
+                ocupado(false, boton);
+            }
         }
 
-        entrar(
-            () => loginCorreo(correo, clave),
-            btn,
-            "Ingresando…"
-        );
-    });
-</script>
+        // Inicio de sesión con correo y contraseña
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const correo = $("correo").value.trim();
+            const clave = $("clave").value;
+
+            if (!correo || !clave) {
+                err.textContent = "Escribe tu correo y tu contraseña.";
+                (correo ? $("clave") : $("correo")).focus();
+                return;
+            }
+
+            entrar(
+                () => loginCorreo(correo, clave),
+                btn,
+                "Ingresando…"
+            );
+        });
+    </script>
 
 
 </body>
+
 </html>
